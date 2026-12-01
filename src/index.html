@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none';">
+<meta name="description" content="写真の同じ面に写る基準の長さと比べ、加工物の長さを参考値として記録します。">
+<link rel="stylesheet" href="style.css"><title>写真寸法メモ | Xpotato Lab</title></head><body>
+<header class="mast"><div class="wrap"><span class="brand">XPOTATO <strong>LAB</strong></span><span>工作ツール</span></div></header>
+<main class="wrap">
+  <h1>写真寸法メモ</h1>
+  <p class="lead">写真の中の既知の長さを基準に、もう1本の長さを概算します。</p>
+  <div class="workspace">
+    <section class="photo" aria-labelledby="photo-title">
+      <div class="row"><h2 id="photo-title">写真</h2><div class="actions">
+        <button id="choose" type="button">ファイルを選ぶ</button><button id="capture" type="button">撮影する</button>
+      </div></div>
+      <input id="file" type="file" accept="image/*" hidden><input id="camera" type="file" accept="image/*" capture="environment" hidden>
+      <div class="mount" id="mount">
+        <div class="empty" id="empty">対象と基準を同じ面に置き、正面から写した写真を選んでください。</div>
+        <div id="stage" tabindex="0" role="group" aria-label="写真上の点を指定" aria-describedby="instruction keys" hidden>
+          <img id="image" alt="選択した写真" draggable="false">
+          <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" class="overlay" aria-hidden="true">
+             <line id="reference-line" class="line reference" vector-effect="non-scaling-stroke"/>
+             <line id="target-line" class="line target" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <span id="cursor" aria-hidden="true" hidden></span>
+          <button type="button" class="pin pin-0" data-pin="0" aria-label="基準の始点の位置調整" hidden><span aria-hidden="true">1</span></button>
+<button type="button" class="pin pin-1" data-pin="1" aria-label="基準の終点の位置調整" hidden><span aria-hidden="true">2</span></button>
+<button type="button" class="pin pin-2" data-pin="2" aria-label="対象の始点の位置調整" hidden><span aria-hidden="true">1</span></button>
+<button type="button" class="pin pin-3" data-pin="3" aria-label="対象の終点の位置調整" hidden><span aria-hidden="true">2</span></button>
+        </div>
+      </div>
+      <div class="row"><p id="load-status" role="status"></p><button type="button" id="remove-photo" class="quiet" disabled hidden>写真を外す</button></div>
+      <div id="edit-guidance" hidden>
+        <p id="instruction" role="status"></p>
+        <details class="help"><summary>点の調整方法</summary><p id="keys">点をドラッグできます。キーボードの場合は、写真にフォーカスして矢印で位置を選び、Enterで置きます。設置済みの点は、フォーカスして矢印で1pxずつ移動できます。</p></details>
+      </div>
+    </section>
+    <aside class="controls" id="controls" aria-labelledby="mark-title" hidden>
+      <div class="row"><h2 id="mark-title">基準と対象</h2><button type="button" id="clear-all" class="quiet">全ての点を消す</button></div>
+      <div class="line-controls" aria-label="置き直す点を選択">
+        <div><span class="swatch reference" aria-hidden="true"></span><strong>基準線</strong>
+          <button type="button" data-select="0" aria-label="基準線の始点を置く">始点</button>
+          <button type="button" data-select="1" aria-label="基準線の終点を置く">終点</button>
+          <button type="button" data-clear="0" aria-label="基準線だけ消す" class="quiet">消す</button>
+        </div>
+<div><span class="swatch target" aria-hidden="true"></span><strong>対象線</strong>
+          <button type="button" data-select="2" aria-label="対象線の始点を置く">始点</button>
+          <button type="button" data-select="3" aria-label="対象線の終点を置く">終点</button>
+          <button type="button" data-clear="1" aria-label="対象線だけ消す" class="quiet">消す</button>
+        </div>
+      </div>
+      <label class="length-label" for="known">基準の実寸</label>
+      <div class="quantity"><input id="known" type="text" inputmode="decimal" placeholder="例：100" spellcheck="false" aria-describedby="result-status"><select id="unit" aria-label="基準と結果の単位"><option>mm</option><option>cm</option><option>m</option></select></div>
+      <section class="result" aria-labelledby="result-title">
+        <h2 id="result-title">対象の長さ <small>参考値</small></h2>
+        <p id="result-number" class="value" hidden><span aria-hidden="true">約 </span><output id="result" aria-label="対象の参考寸法"></output> <span id="result-unit"></span></p>
+        <p id="result-status" role="status"></p>
+        <details id="basis" class="help" hidden><summary>計算の内訳</summary><p id="ratio-text"></p></details>
+        <div class="actions export"><button id="copy" type="button" disabled>結果をコピー</button><button id="save" type="button" disabled>JSONを保存</button></div>
+        <label id="manual-label" for="manual" hidden>コピーするテキスト</label><textarea id="manual" readonly rows="2" hidden></textarea>
+        <p id="export-status" role="status"></p>
+      </section>
+    </aside>
+  </div>
+  <section class="notes" aria-labelledby="limits">
+    <h2 id="limits">撮影の条件</h2>
+    <p>基準と対象を同じ平面に置き、正面から撮影してください。斜めからの撮影や段差、近距離の広角レンズによる歪みで値がずれます。このツールは遠近やレンズを補正しません。</p>
+    <p>写真は端末内で読み込み、送信・自動保存しません。新しい写真を開くと点は消えます。保存するJSONに写真は入りません。</p>
+  </section>
+  <noscript><p>使うにはJavaScriptを有効にしてください。</p></noscript>
+</main><script src="main.mjs" type="module"></script></body></html>
